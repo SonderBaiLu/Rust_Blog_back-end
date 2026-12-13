@@ -7,9 +7,14 @@ use tower_http::cors::CorsLayer;
 use crate::state::AppState;
 
 pub fn create_app(state: AppState) -> Router {
-    // 构造 CORS 策略
+    // 构造 CORS 策略：部署时用 CORS_ORIGIN 覆盖，例如 https://todo.example.com
+    let origin_text =
+        std::env::var("CORS_ORIGIN").unwrap_or_else(|_| "http://localhost:3000".to_string());
+    let origin = origin_text
+        .parse::<HeaderValue>()
+        .unwrap_or_else(|_| HeaderValue::from_static("http://localhost:3000"));
     let cors = CorsLayer::new()
-        .allow_origin("http://localhost:3000".parse::<HeaderValue>().unwrap())
+        .allow_origin(origin)
         .allow_methods([
             Method::GET,
             Method::POST,

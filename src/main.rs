@@ -43,7 +43,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = route::create_app(state);
 
     // 6. 启动 Axum Web 服务
-    let addr = SocketAddr::from(([127, 0, 0, 1], 3456));
+    let addr_text = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:3456".to_string());
+    let addr: SocketAddr = addr_text.parse()?;
     info!("服务已启动在 http://{}", addr);
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, app).await?;
