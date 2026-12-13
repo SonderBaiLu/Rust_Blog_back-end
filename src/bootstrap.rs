@@ -6,6 +6,7 @@ use crate::{
     modules::{
         post::{PostService, postgres::PgPostRepository},
         todo::{TodoService, postgres::PgTodoRepository},
+        todo_sync::{TodoSyncService, postgres::PgTodoSyncRepository},
         user::{UserService, postgres::PgUserRepository},
     },
     state::AppState,
@@ -35,5 +36,15 @@ pub fn bootstrap(pool: PgPool, config: AppConfig) -> AppState {
     let todo_repo = Arc::new(PgTodoRepository::new(pool.clone()));
     let todo_service = TodoService::new(todo_repo);
 
-    AppState::new(user_service, post_service, todo_service, config.jwt_secret)
+    // Todo 云同步依赖链
+    let todo_sync_repo = Arc::new(PgTodoSyncRepository::new(pool.clone()));
+    let todo_sync_service = TodoSyncService::new(todo_sync_repo);
+
+    AppState::new(
+        user_service,
+        post_service,
+        todo_service,
+        todo_sync_service,
+        config.jwt_secret,
+    )
 }
